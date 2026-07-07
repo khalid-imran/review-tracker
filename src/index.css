@@ -180,6 +180,7 @@ input:focus {
   padding: 20px;
   box-shadow: 0 4px 16px rgba(31, 56, 100, 0.07);
   border: 1px solid var(--line);
+  overflow-x: auto; /* tables scroll sideways instead of breaking the page */
 }
 
 .panel h3 {
@@ -455,7 +456,7 @@ table.cmp tbody td.name {
 
 .emp-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
   gap: 18px;
   margin-top: 18px;
 }
@@ -540,6 +541,7 @@ table.cmp tbody td.name {
   align-items: center;
   gap: 8px;
   background: #fafbfe;
+  flex-wrap: wrap;
 }
 
 .foot-label {
@@ -892,6 +894,10 @@ table.cmp tbody td.name {
 }
 
 /* ---------- Responsive / print ---------- */
+input[type='date'] {
+  max-width: 100%;
+}
+
 @media (max-width: 880px) {
   .kpis {
     grid-template-columns: repeat(2, 1fr);
@@ -906,6 +912,152 @@ table.cmp tbody td.name {
   }
   .brand {
     font-size: 14px;
+  }
+}
+
+/* Phones */
+@media (max-width: 700px) {
+  /* topbar wraps into two rows: brand + sign out, then full-width nav */
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 12px;
+    row-gap: 8px;
+    column-gap: 10px;
+  }
+
+  .brand {
+    flex: 1;
+  }
+
+  .brand-star {
+    display: none;
+  }
+
+  .mainnav {
+    order: 3;
+    flex-basis: 100%;
+    gap: 4px;
+  }
+
+  .mainnav a {
+    flex: 1;
+    text-align: center;
+    padding: 8px 4px;
+    font-size: 13px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .wrap {
+    padding: 16px 12px 48px;
+  }
+
+  .page-head h1 {
+    font-size: 20px;
+  }
+
+  /* wide tables keep their layout and scroll inside the panel */
+  .panel > table {
+    min-width: 620px;
+  }
+
+  section {
+    margin-top: 26px;
+  }
+
+  .sec-sub {
+    margin-left: 0;
+  }
+
+  .hero {
+    padding: 20px 18px;
+    border-radius: 14px;
+  }
+
+  .hero h1 {
+    font-size: 19px;
+  }
+
+  .hero .sub {
+    font-size: 12px;
+  }
+
+  .hero .pill {
+    font-size: 11.5px;
+    padding: 4px 10px;
+  }
+
+  .range-bar,
+  .date-bar {
+    padding: 12px 14px;
+  }
+
+  .range-inputs {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .kpis {
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .kpi {
+    padding: 13px 14px;
+  }
+
+  .kpi .val {
+    font-size: 23px;
+  }
+
+  .kpi .val.small {
+    font-size: 15px;
+  }
+
+  .chart-box {
+    height: 260px;
+  }
+
+  .crow .lab {
+    flex: 0 0 96px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ecard-body,
+  .ecard-foot,
+  .ecard-top {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+
+  .add-form input {
+    min-width: 100%;
+  }
+
+  .add-form .btn {
+    width: 100%;
+  }
+}
+
+/* Small phones */
+@media (max-width: 380px) {
+  .stars.sm .star {
+    font-size: 17px;
+  }
+
+  .crit-label {
+    font-size: 11.5px;
+  }
+
+  .kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .date-controls .btn {
+    padding: 7px 9px;
+    font-size: 12.5px;
   }
 }
 
