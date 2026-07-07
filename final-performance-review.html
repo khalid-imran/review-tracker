@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Codevioso — Final Consolidated Performance Review</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --navy:#1f3864; --blue:#2e5496; --gold:#c9a227; --ink:#1a2233;
+    --muted:#5b6678; --line:#e3e8f0; --bg:#f4f6fb; --card:#ffffff;
+    --green:#2e9e5b; --amber:#e0a52b; --red:#d9534f;
+    --tl:#2e5496; --mgr:#c9a227;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+
+  header.hero{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:18px;padding:34px 38px;box-shadow:0 12px 34px rgba(31,56,100,.28);position:relative;overflow:hidden}
+  header.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;background:radial-gradient(circle,rgba(201,162,39,.35),transparent 70%)}
+  .hero h1{font-size:29px;font-weight:800;letter-spacing:.3px}
+  .hero .sub{color:var(--gold);font-weight:700;margin-top:4px;font-size:15px;letter-spacing:.5px}
+  .hero .meta{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px}
+  .hero .pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:6px 14px;border-radius:999px;font-size:13px;backdrop-filter:blur(4px)}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+  .kpi{background:var(--card);border-radius:14px;padding:18px 20px;box-shadow:0 4px 16px rgba(31,56,100,.07);border:1px solid var(--line)}
+  .kpi .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;font-weight:600}
+  .kpi .val{font-size:30px;font-weight:800;color:var(--navy);margin-top:4px}
+  .kpi .note{font-size:12px;color:var(--muted);margin-top:2px}
+
+  section{margin-top:34px}
+  h2.sec{font-size:18px;color:var(--navy);font-weight:800;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  h2.sec::before{content:"";width:6px;height:22px;background:var(--gold);border-radius:3px;display:inline-block}
+  .sec-sub{color:var(--muted);font-size:13.5px;margin:0 0 14px 16px}
+
+  .grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+  .panel{background:var(--card);border-radius:14px;padding:20px;box-shadow:0 4px 16px rgba(31,56,100,.07);border:1px solid var(--line)}
+  .panel h3{font-size:14px;color:var(--ink);margin-bottom:12px;font-weight:700}
+  .chart-box{position:relative;height:320px}
+
+  /* legend chips */
+  .lgnd{display:flex;gap:18px;align-items:center;font-size:12.5px;color:var(--muted);margin:2px 0 14px 16px}
+  .lgnd b{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink)}
+  .sw{width:13px;height:13px;border-radius:4px;display:inline-block}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  thead th{background:var(--blue);color:#fff;font-weight:600;text-align:center;padding:11px 10px;font-size:12.5px}
+  thead th:first-child{text-align:left;border-top-left-radius:10px}
+  thead th:last-child{border-top-right-radius:10px}
+  tbody td{padding:10px;text-align:center;border-bottom:1px solid var(--line)}
+  tbody td:first-child{text-align:left;font-weight:700}
+  tbody tr:hover{background:#f7f9fe}
+  .rankbadge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-weight:800;color:#fff;font-size:13px}
+  .r1{background:#c9a227}.r2{background:#9aa3b2}.r3{background:#c08457}.rn{background:#cdd4e0;color:#3a4254}
+  .band{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+  .b-out{background:#dff3e6;color:#1f7a45}.b-exc{background:#e4f0ff;color:#1f5fb0}.b-str{background:#fbf2d6;color:#8a6d12}.b-met{background:#eef1f6;color:#4a5568}.b-dev{background:#fde8d8;color:#b9621c}.b-imp{background:#fde1e1;color:#b02a2a}
+  .dpill{display:inline-block;padding:3px 9px;border-radius:7px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+  .d-up{background:#dff3e6;color:#1f7a45}.d-down{background:#fde1e1;color:#b02a2a}.d-zero{background:#eef1f6;color:#4a5568}
+  .muted-cell{color:#aab2c0}
+
+  /* criterion comparison table heatmap */
+  table.cmp tbody td{font-weight:700}
+  table.cmp tbody td.name{text-align:left;color:var(--ink)}
+
+  /* comparison cards */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .ccard{background:var(--card);border-radius:14px;border:1px solid var(--line);box-shadow:0 4px 16px rgba(31,56,100,.07);overflow:hidden}
+  .ccard .top{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:13px 18px;display:flex;justify-content:space-between;align-items:center}
+  .ccard .top .nm{font-weight:800;font-size:15px}
+  .ccard .top .rk{font-size:11.5px;opacity:.85;margin-top:2px}
+  .ccard .scores{display:flex;gap:14px;align-items:center}
+  .ccard .scbox{text-align:center;line-height:1.1}
+  .ccard .scbox .lab{font-size:9px;text-transform:uppercase;letter-spacing:.5px;opacity:.8}
+  .ccard .scbox .v{font-size:19px;font-weight:800}
+  .ccard .scbox .v.tl{color:#bcd0f5}.ccard .scbox .v.mg{color:var(--gold)}
+  .ccard .body{padding:14px 18px}
+  .crow{display:flex;align-items:center;gap:9px;margin:6px 0;font-size:11px}
+  .crow .lab{flex:0 0 116px;color:var(--muted)}
+  .crow .bars{flex:1;display:flex;flex-direction:column;gap:3px}
+  .crow .bars .t{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+  .crow .bars .t i{display:block;height:100%;border-radius:3px}
+  .crow .nums{flex:0 0 70px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .crow .nums .a{color:var(--tl)}.crow .nums .b{color:#a07f12}.crow .nums .sep{color:#cbd2dd}
+  .agreeflag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;margin-left:8px}
+
+  .insight{background:#fff;border-left:5px solid var(--gold);border-radius:10px;padding:16px 20px;box-shadow:0 4px 16px rgba(31,56,100,.06);margin-bottom:12px}
+  .insight h4{color:var(--navy);font-size:14px;margin-bottom:4px}
+  .insight p{font-size:13.5px;color:var(--muted)}
+  .insight b{color:var(--ink)}
+
+  .notecard{background:linear-gradient(135deg,#f6f8fd,#eef3fb);border:1px solid var(--line);border-radius:12px;padding:18px 22px;font-size:13.5px;color:var(--muted)}
+  .notecard b{color:var(--ink)}
+  .notecard ul{margin:8px 0 0 18px}.notecard li{margin:4px 0}
+
+  footer{margin-top:40px;text-align:center;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:18px}
+
+  @media(max-width:880px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
+  @media print{body{background:#fff}.panel,.kpi,.ccard,.insight{box-shadow:none}header.hero{box-shadow:none}.chart-box{height:280px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>CODEVIOSO — Final Consolidated Performance Review</h1>
+    <div class="sub">TEAM LEAD &nbsp;×&nbsp; MANAGER · 360° COMPARISON</div>
+    <div class="meta">
+      <span class="pill">📅 Season 1, 2026 (Jan – Jun)</span>
+      <span class="pill">👥 7 Members (6 dual-reviewed)</span>
+      <span class="pill">📊 11 Criteria</span>
+      <span class="pill">🧭 Two reviewer lenses</span>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="label">Team Lead Avg</div><div class="val" id="kTL">—</div><div class="note">across reviewed members</div></div>
+    <div class="kpi"><div class="label">Manager Avg</div><div class="val" id="kMG">—</div><div class="note" id="kMGnote">—</div></div>
+    <div class="kpi"><div class="label">Consensus Top</div><div class="val" id="kTop" style="font-size:19px">—</div><div class="note" id="kTopNote">—</div></div>
+    <div class="kpi"><div class="label">Largest Divergence</div><div class="val" id="kDiv" style="font-size:19px">—</div><div class="note" id="kDivNote">—</div></div>
+  </div>
+
+  <section>
+    <h2 class="sec">Consolidated Leaderboard</h2>
+    <p class="sec-sub">Each member scored by both reviewers. <b>Combined</b> = mean of the two lenses; <b>Δ</b> = Manager minus Team Lead (positive = Manager rated higher).</p>
+    <div class="panel">
+      <table>
+        <thead><tr>
+          <th>Team Member</th><th>Team Lead</th><th>Manager</th><th>Combined</th><th>Δ (Mgr−TL)</th><th>Consensus Band</th><th>Rank</th>
+        </tr></thead>
+        <tbody id="lbBody"></tbody>
+        <tfoot id="lbFoot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">Reviewer Comparison</h2>
+    <div class="lgnd">
+      <b><span class="sw" style="background:var(--tl)"></span> Team Lead</b>
+      <b><span class="sw" style="background:var(--mgr)"></span> Manager</b>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Overall Average — Team Lead vs Manager</h3><div class="chart-box"><canvas id="barChart"></canvas></div></div>
+      <div class="panel"><h3>Criterion Profile — both lenses (common 6)</h3><div class="chart-box"><canvas id="radarChart"></canvas></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">Rating Divergence by Member</h2>
+    <p class="sec-sub">How far apart the two reviewers landed on each dual-reviewed member (Manager − Team Lead).</p>
+    <div class="panel"><div class="chart-box" style="height:280px"><canvas id="deltaChart"></canvas></div></div>
+  </section>
+
+  <section>
+    <h2 class="sec">Criterion-Level Agreement</h2>
+    <p class="sec-sub">Team averages per criterion across the 6 dual-reviewed members — where the lenses align and where they don't.</p>
+    <div class="panel matrix-scroll" style="overflow-x:auto">
+      <table class="cmp">
+        <thead><tr><th>Criterion</th><th>Team Lead</th><th>Manager</th><th>Δ (Mgr−TL)</th><th>Read</th></tr></thead>
+        <tbody id="critBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">Side-by-Side Profiles</h2>
+    <p class="sec-sub">Per-criterion comparison for each member — top bar is the Team Lead, lower bar is the Manager.</p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section>
+    <h2 class="sec">Consolidated Findings</h2>
+    <div id="insights"></div>
+  </section>
+
+  <section>
+    <div class="notecard">
+      <b>About this consolidated report</b>
+      <ul>
+        <li>Sources: <b>Team Lead review</b> (6 members) and <b>Manager / Head of Development review</b> (7 members), Season 1 2026, same 11 criteria on a 1–5 scale.</li>
+        <li><b>Ali Haider</b> was reviewed by the Manager only — shown in the Manager column and combined view, but excluded from divergence and criterion-agreement maths (which require both lenses).</li>
+        <li><b>Khalid Imran</b> appears in neither review — completing both would give full team coverage.</li>
+        <li>Combined scores are an unweighted mean of the available reviewer averages; ranks use standard competition ranking (ties share a place).</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    Consolidated from the Team Lead and Manager performance reviews &nbsp;•&nbsp; Confidential — for internal review &nbsp;•&nbsp; Codevioso · Season 1, 2026
+  </footer>
+</div>
+
+<script>
+const criteria = ["Technical Skill & Code Quality","Problem-Solving Ability","Productivity & Output","Meeting Deadlines","Ownership & Accountability","Communication","Punctuality & Responsiveness","Teamwork & Collaboration","Initiative & Proactiveness","Learning & Growth","Professionalism & Attitude"];
+const shortCrit = ["Tech & Code","Problem-Solving","Productivity","Deadlines","Ownership","Communication","Punctuality","Teamwork","Initiative","Learning","Professionalism"];
+
+// roster: tl = Team Lead scores, mgr = Manager scores (null if not reviewed by that lens)
+const roster = [
+  {name:"Ali Haider",       tl:null,                      mgr:[5,4,5,5,5,4,4,4,5,5,4]},
+  {name:"Hasibur Rahman",   tl:[4,4,5,5,5,5,5,5,4,4,4],   mgr:[4,4,4,4,4,5,4,5,4,5,4]},
+  {name:"Shefat Shohan",    tl:[4,4,4,5,5,4,4,5,4,5,4],   mgr:[3,3,4,3,3,3,4,4,2,4,4]},
+  {name:"Mehorab Hossain",  tl:[2,4,4,4,4,5,4,4,4,4,4],   mgr:[2,2,4,4,4,5,4,4,5,4,4]},
+  {name:"Md. Rokonuzzaman", tl:[3,2,4,4,3,4,3,3,2,2,4],   mgr:[4,3,4,4,4,4,4,4,3,4,4]},
+  {name:"Noyon Ahammed",    tl:[2,3,3,5,3,3,4,3,3,2,4],   mgr:[3,2,4,4,3,3,4,4,1,3,4]},
+  {name:"Rahat Chowdhury",  tl:[3,2,3,4,3,3,3,3,3,2,4],   mgr:[3,2,4,3,3,3,2,3,3,3,3]},
+];
+
+const avg = a => a.reduce((x,y)=>x+y,0)/a.length;
+roster.forEach(m=>{
+  m.tlAvg = m.tl?avg(m.tl):null;
+  m.mgrAvg = m.mgr?avg(m.mgr):null;
+  m.both = !!(m.tl && m.mgr);
+  m.delta = m.both ? (m.mgrAvg - m.tlAvg) : null;
+  const vals=[m.tlAvg,m.mgrAvg].filter(v=>v!=null);
+  m.combined = avg(vals);
+});
+
+const tlMembers = roster.filter(m=>m.tl);
+const mgrMembers = roster.filter(m=>m.mgr);
+const common = roster.filter(m=>m.both);
+const tlTeamAvg = avg(tlMembers.map(m=>m.tlAvg));
+const mgrTeamAvg = avg(mgrMembers.map(m=>m.mgrAvg));
+const tlCrit = criteria.map((_,c)=>avg(common.map(m=>m.tl[c])));
+const mgrCrit = criteria.map((_,c)=>avg(common.map(m=>m.mgr[c])));
+
+// rank by combined (standard competition ranking)
+const byCombined=[...roster].sort((a,b)=>b.combined-a.combined);
+byCombined.forEach(m=>{ m.rank = 1 + roster.filter(x=>x.combined>m.combined+1e-9).length; });
+
+const bandOf = a => a>=4.5?["Outstanding","b-out"]:a>=4?["Exceeds","b-exc"]:a>=3.5?["Strong","b-str"]:a>=3?["Meets","b-met"]:a>=2.5?["Developing","b-dev"]:["Needs Improvement","b-imp"];
+const heat = v => { const stops=[[248,105,107],[253,174,97],[255,235,132],[166,217,106],[99,190,123]];
+  const t=Math.max(0,Math.min(1,(v-1)/4)); const idx=Math.min(3,Math.floor(t*4)); const f=(t*4)-idx;
+  const a=stops[idx],b=stops[idx+1]; const ch=k=>Math.round(a[k]+(b[k]-a[k])*f); return `rgb(${ch(0)},${ch(1)},${ch(2)})`; };
+const dpill = d => { if(d===null) return `<span class="muted-cell">—</span>`;
+  const cls = Math.abs(d)<0.05?"d-zero":(d>0?"d-up":"d-down"); const s=(d>0?"+":"")+d.toFixed(2);
+  return `<span class="dpill ${cls}">${s}</span>`; };
+
+// KPIs
+kTL.textContent=tlTeamAvg.toFixed(2);
+kMG.textContent=mgrTeamAvg.toFixed(2);
+kMGnote.textContent=`vs Team Lead ${tlTeamAvg.toFixed(2)} (Δ ${(mgrTeamAvg-tlTeamAvg>=0?"+":"")}${(mgrTeamAvg-tlTeamAvg).toFixed(2)})`;
+const consensusTop=[...common].sort((a,b)=>b.combined-a.combined)[0];
+kTop.textContent=consensusTop.name;
+kTopNote.textContent=`TL ${consensusTop.tlAvg.toFixed(2)} · Mgr ${consensusTop.mgrAvg.toFixed(2)} — top by both`;
+const maxDiv=[...common].sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta))[0];
+kDiv.textContent=maxDiv.name;
+kDivNote.textContent=`TL ${maxDiv.tlAvg.toFixed(2)} vs Mgr ${maxDiv.mgrAvg.toFixed(2)} (${maxDiv.delta>0?"+":""}${maxDiv.delta.toFixed(2)})`;
+
+// Leaderboard
+lbBody.innerHTML=byCombined.map(m=>{
+  const [bl,bc]=bandOf(m.combined);
+  const rc=m.rank===1?"r1":m.rank===2?"r2":m.rank===3?"r3":"rn";
+  const tl = m.tlAvg!=null?m.tlAvg.toFixed(2):`<span class="muted-cell">— n/a</span>`;
+  const mg = m.mgrAvg!=null?m.mgrAvg.toFixed(2):`<span class="muted-cell">—</span>`;
+  return `<tr>
+    <td>${m.name}${!m.both?' <span class="muted-cell" style="font-weight:600;font-size:11px">(1 lens)</span>':''}</td>
+    <td>${tl}</td><td>${mg}</td>
+    <td><b>${m.combined.toFixed(2)}</b></td>
+    <td>${dpill(m.delta)}</td>
+    <td><span class="band ${bc}">${bl}</span></td>
+    <td><span class="rankbadge ${rc}">${m.rank}</span></td>
+  </tr>`;
+}).join("");
+lbFoot.innerHTML=`<tr style="font-weight:800">
+  <td style="text-align:left;background:#fafbfe">TEAM AVERAGE</td>
+  <td style="background:#fafbfe">${tlTeamAvg.toFixed(2)}</td>
+  <td style="background:#fafbfe">${mgrTeamAvg.toFixed(2)}</td>
+  <td style="background:#fafbfe">${avg(roster.map(m=>m.combined)).toFixed(2)}</td>
+  <td colspan="3" style="background:#fafbfe"></td></tr>`;
+
+// Criterion-level table
+critBody.innerHTML=criteria.map((c,i)=>{
+  const d=mgrCrit[i]-tlCrit[i];
+  let read = Math.abs(d)<0.1?"Aligned":(d>0?"Manager more generous":"Team Lead more generous");
+  return `<tr>
+    <td class="name">${c}</td>
+    <td style="background:${heat(tlCrit[i])}">${tlCrit[i].toFixed(2)}</td>
+    <td style="background:${heat(mgrCrit[i])}">${mgrCrit[i].toFixed(2)}</td>
+    <td>${dpill(d)}</td>
+    <td style="text-align:left;font-weight:600;color:var(--muted)">${read}</td>
+  </tr>`;
+}).join("");
+
+// Side-by-side cards
+cards.innerHTML=byCombined.map(m=>{
+  const [bl,bc]=bandOf(m.combined);
+  const rows=criteria.map((c,i)=>{
+    const tv=m.tl?m.tl[i]:null, mv=m.mgr?m.mgr[i]:null;
+    const tlBar = tv!=null?`<div class="t"><i style="width:${tv/5*100}%;background:var(--tl)"></i></div>`:`<div class="t"></div>`;
+    const mgBar = mv!=null?`<div class="t"><i style="width:${mv/5*100}%;background:var(--mgr)"></i></div>`:`<div class="t"></div>`;
+    const tn = tv!=null?tv:'–', mn = mv!=null?mv:'–';
+    return `<div class="crow"><span class="lab">${shortCrit[i]}</span>
+      <div class="bars">${tlBar}${mgBar}</div>
+      <span class="nums"><span class="a">${tn}</span><span class="sep"> / </span><span class="b">${mn}</span></span></div>`;
+  }).join("");
+  const tlS = m.tlAvg!=null?m.tlAvg.toFixed(2):'—';
+  const mgS = m.mgrAvg!=null?m.mgrAvg.toFixed(2):'—';
+  return `<div class="ccard">
+    <div class="top">
+      <div><div class="nm">${m.name}</div><div class="rk">Rank #${m.rank} · <span class="band ${bc}" style="background:rgba(255,255,255,.16);color:#fff">${bl}</span>${m.both?` · Δ ${m.delta>0?'+':''}${m.delta.toFixed(2)}`:' · Manager only'}</div></div>
+      <div class="scores">
+        <div class="scbox"><div class="lab">Team Lead</div><div class="v tl">${tlS}</div></div>
+        <div class="scbox"><div class="lab">Manager</div><div class="v mg">${mgS}</div></div>
+      </div>
+    </div>
+    <div class="body">${rows}</div>
+  </div>`;
+}).join("");
+
+// Insights
+const critDelta=criteria.map((c,i)=>({c,d:mgrCrit[i]-tlCrit[i],tl:tlCrit[i],mg:mgrCrit[i]}));
+const mgrUp=[...critDelta].sort((a,b)=>b.d-a.d)[0];
+const tlUp=[...critDelta].sort((a,b)=>a.d-b.d)[0];
+const divs=[...common].sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));
+const consensusBottom=[...common].sort((a,b)=>a.combined-b.combined)[0];
+const aligned=common.filter(m=>Math.abs(m.delta)<0.1).map(m=>m.name);
+const insights=[
+  {h:"The two reviewers agree on the team's level",p:`At the team level the lenses are almost identical — Team Lead <b>${tlTeamAvg.toFixed(2)}</b> vs Manager <b>${mgrTeamAvg.toFixed(2)}</b> (a gap of just <b>${Math.abs(mgrTeamAvg-tlTeamAvg).toFixed(2)}</b>). The disagreement is about <b>individuals</b>, not the overall standard.`},
+  {h:"Where they disagree most on people",p:`The widest split is <b>${divs[0].name}</b> — the Team Lead rated ${divs[0].tlAvg.toFixed(2)} but the Manager ${divs[0].mgrAvg.toFixed(2)} (${divs[0].delta>0?'+':''}${divs[0].delta.toFixed(2)}). The opposite case is <b>${divs[1].name}</b> (${divs[1].delta>0?'+':''}${divs[1].delta.toFixed(2)}). A calibration conversation on these two would sharpen alignment.`},
+  {h:"Reviewer tendencies by criterion",p:`The Manager is most generous on <b>${mgrUp.c}</b> (${mgrUp.mg.toFixed(2)} vs ${mgrUp.tl.toFixed(2)}), while the Team Lead scores <b>${tlUp.c}</b> noticeably higher (${tlUp.tl.toFixed(2)} vs ${tlUp.mg.toFixed(2)}). Both lenses flag <b>Problem-Solving</b> as a soft spot.`},
+  {h:"The names both reviewers agree on",p:`<b>${consensusTop.name}</b> is rated top by both (combined ${consensusTop.combined.toFixed(2)}) and is the clear candidate for stretch scope or mentoring. <b>${consensusBottom.name}</b> sits lowest under both lenses (combined ${consensusBottom.combined.toFixed(2)}) and needs a focused development plan.${aligned.length?` Reviewers were fully aligned on ${aligned.join(' and ')}.`:''}`},
+  {h:"Coverage gap to close",p:`<b>Ali Haider</b> tops the Manager review (${roster.find(m=>m.name==='Ali Haider').mgrAvg.toFixed(2)}) but has no Team Lead score, and <b>Khalid Imran</b> is missing from both. Completing those evaluations is the last step to a fully calibrated, full-team picture.`},
+];
+document.getElementById("insights").innerHTML=insights.map(o=>`<div class="insight"><h4>${o.h}</h4><p>${o.p}</p></div>`).join("");
+
+// Charts
+const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+const order=[...roster].sort((a,b)=>b.combined-a.combined);
+new Chart(barChart,{type:"bar",data:{labels:order.map(m=>m.name),
+  datasets:[
+    {label:"Team Lead",data:order.map(m=>m.tlAvg!=null?+m.tlAvg.toFixed(2):null),backgroundColor:css("--tl"),borderRadius:5},
+    {label:"Manager",data:order.map(m=>m.mgrAvg!=null?+m.mgrAvg.toFixed(2):null),backgroundColor:css("--mgr"),borderRadius:5}
+  ]},
+  options:{indexAxis:"y",plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.x} / 5`}}},
+  scales:{x:{min:0,max:5,ticks:{stepSize:1},grid:{color:"#eef1f7"}},y:{grid:{display:false}}}}});
+
+new Chart(radarChart,{type:"radar",data:{labels:shortCrit,
+  datasets:[
+    {label:"Team Lead",data:tlCrit.map(v=>+v.toFixed(2)),fill:true,backgroundColor:"rgba(46,84,150,.15)",borderColor:css("--tl"),pointBackgroundColor:css("--tl"),borderWidth:2,pointRadius:2.5},
+    {label:"Manager",data:mgrCrit.map(v=>+v.toFixed(2)),fill:true,backgroundColor:"rgba(201,162,39,.15)",borderColor:css("--mgr"),pointBackgroundColor:css("--mgr"),borderWidth:2,pointRadius:2.5}
+  ]},
+  options:{plugins:{legend:{position:"bottom"}},scales:{r:{min:0,max:5,ticks:{stepSize:1,backdropColor:"transparent",color:"#9aa3b2"},pointLabels:{font:{size:9.5}},grid:{color:"#e6eaf2"},angleLines:{color:"#e6eaf2"}}}}});
+
+const dorder=[...common].sort((a,b)=>b.delta-a.delta);
+new Chart(deltaChart,{type:"bar",data:{labels:dorder.map(m=>m.name),
+  datasets:[{label:"Manager − Team Lead",data:dorder.map(m=>+m.delta.toFixed(2)),
+    backgroundColor:dorder.map(m=>Math.abs(m.delta)<0.05?"#9aa3b2":(m.delta>0?"#2e9e5b":"#d9534f")),borderRadius:5}]},
+  options:{indexAxis:"y",plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.parsed.x>0?'+':''}${c.parsed.x} (Manager ${c.parsed.x>0?'higher':'lower'})`}}},
+  scales:{x:{suggestedMin:-1.1,suggestedMax:1.1,grid:{color:"#eef1f7"},title:{display:true,text:"← Team Lead rated higher      Manager rated higher →",font:{size:11},color:"#5b6678"}},y:{grid:{display:false}}}}});
+</script>
+</body>
+</html>
